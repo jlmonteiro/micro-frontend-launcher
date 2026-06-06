@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "launcher.oauth2proxy.fullname" . }}-templates
+  labels:
+    {{- include "launcher.labels" . | nindent 4 }}
+data:
+  sign_in.html: |
+    {{- .Files.Get "custom-templates/sign_in.html" | nindent 4 }}

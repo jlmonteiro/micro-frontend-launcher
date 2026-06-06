@@ -2,7 +2,7 @@
 set -e
 
 # Rsync project to K3s server and trigger deploy
-SERVER="192.168.0.2"
+SERVER="jorge@192.168.0.2"
 REMOTE_DIR="~/micro-frontend-launcher"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(dirname "$SCRIPT_DIR")"

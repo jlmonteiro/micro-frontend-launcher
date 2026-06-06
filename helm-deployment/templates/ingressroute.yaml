@@ -8,15 +8,8 @@ spec:
   entryPoints:
     - websecure
   routes:
-    - match: Host(`{{ .Values.ingress.host }}`) && PathPrefix(`/oauth2`)
+    - match: Host(`{{ .Values.ingress.host }}`)
       kind: Rule
       services:
         - name: {{ include "launcher.oauth2proxy.fullname" . }}
           port: {{ .Values.oauth2Proxy.service.port }}
-    - match: Host(`{{ .Values.ingress.host }}`) && PathPrefix(`/`)
-      kind: Rule
-      middlewares:
-        - name: {{ include "launcher.fullname" . }}-auth
-      services:
-        - name: {{ include "launcher.fullname" . }}
-          port: {{ .Values.service.port }}

@@ -24,17 +24,21 @@ spec:
           args:
             - --provider=google
             - --email-domain=*
-            - --upstream=static://200
+            - --upstream=http://{{ include "launcher.fullname" . }}:{{ .Values.service.port }}/
             - --http-address=0.0.0.0:4180
+            - --reverse-proxy=true
             - --cookie-domain={{ .Values.oauth2Proxy.cookieDomain }}
             - --cookie-secure=true
             - --cookie-samesite=lax
             - --scope={{ .Values.oauth2Proxy.scope }}
             - --pass-authorization-header=true
             - --set-xauthrequest=true
+            - --set-authorization-header=true
             - --pass-access-token=true
             - --cookie-refresh=55m
+            - --profile-url=https://www.googleapis.com/oauth2/v3/userinfo
             - --redirect-url=https://{{ .Values.ingress.host }}/oauth2/callback
+            - --custom-templates-dir=/templates
           env:
             - name: OAUTH2_PROXY_CLIENT_ID
               valueFrom:
@@ -65,3 +69,10 @@ spec:
             periodSeconds: 5
           resources:
             {{- toYaml .Values.oauth2Proxy.resources | nindent 12 }}
+          volumeMounts:
+            - name: templates
+              mountPath: /templates
+      volumes:
+        - name: templates
+          configMap:
+            name: {{ include "launcher.oauth2proxy.fullname" . }}-templates
