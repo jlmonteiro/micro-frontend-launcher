@@ -1,0 +1,19 @@
+{
+  "apps": [
+    {
+      "id": "finances",
+      "label": "Finances",
+      "icon": "wallet",
+      "href": "/finances/",
+      "entry": "/finances/assets/index.js",
+      "search": [
+        { "label": "Dashboard", "description": "Finances > Dashboard", "href": "/finances/" },
+        { "label": "Monthly Planning", "description": "Finances > Monthly Planning", "href": "/finances/months" },
+        { "label": "Categories", "description": "Finances > Categories", "href": "/finances/categories" },
+        { "label": "Payees", "description": "Finances > Payees", "href": "/finances/payees" },
+        { "label": "Bank Accounts", "description": "Finances > Bank Accounts", "href": "/finances/bank-accounts" },
+        { "label": "Settings", "description": "Finances > Settings", "href": "/finances/settings" }
+      ]
+    }
+  ]
+}

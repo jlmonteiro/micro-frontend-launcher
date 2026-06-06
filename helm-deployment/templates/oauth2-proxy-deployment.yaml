@@ -24,6 +24,11 @@ spec:
           args:
             - --provider=google
             - --email-domain=*
+            {{- range .Values.apps }}
+            {{- range .upstreams }}
+            - --upstream=http://{{ .service }}{{ .path }}
+            {{- end }}
+            {{- end }}
             - --upstream=http://{{ include "launcher.fullname" . }}:{{ .Values.service.port }}/
             - --http-address=0.0.0.0:4180
             - --reverse-proxy=true

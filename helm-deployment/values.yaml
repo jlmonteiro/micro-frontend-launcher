@@ -45,11 +45,34 @@ oauth2Proxy:
       cpu: 50m
       memory: 32Mi
 
-microLcConfig:
-  applications:
-    finances:
-      integrationMode: parcel
-      route: /finances/
-      entry: /finances/assets/index.js
-      label: Finances
-      icon: wallet
+## Registered applications
+apps:
+  - id: finances
+    label: Finances
+    icon: wallet
+    href: /finances/
+    entry: /finances/assets/index.js
+    upstreams:
+      - path: /finances/api/
+        service: finances-backend.finances.svc.cluster.local:8080
+      - path: /finances/assets/
+        service: finances-frontend.finances.svc.cluster.local:80
+    search:
+      - label: Dashboard
+        description: "Finances > Dashboard"
+        href: /finances/
+      - label: Monthly Planning
+        description: "Finances > Monthly Planning"
+        href: /finances/months
+      - label: Categories
+        description: "Finances > Categories"
+        href: /finances/categories
+      - label: Payees
+        description: "Finances > Payees"
+        href: /finances/payees
+      - label: Bank Accounts
+        description: "Finances > Bank Accounts"
+        href: /finances/bank-accounts
+      - label: Settings
+        description: "Finances > Settings"
+        href: /finances/settings

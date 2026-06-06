@@ -36,10 +36,10 @@ spec:
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           volumeMounts:
-            - name: micro-lc-config
-              mountPath: /usr/share/nginx/html/config.json
-              subPath: config.json
+            - name: apps-config
+              mountPath: /usr/share/nginx/html/apps.json
+              subPath: apps.json
       volumes:
-        - name: micro-lc-config
+        - name: apps-config
           configMap:
             name: {{ include "launcher.fullname" . }}-config

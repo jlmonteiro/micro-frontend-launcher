@@ -5,28 +5,26 @@ metadata:
   labels:
     {{- include "launcher.labels" . | nindent 4 }}
 data:
-  config.json: |
+  apps.json: |
     {
-      "version": 2,
-      "layout": {
-        "content": {
-          "tag": "div",
-          "attributes": { "id": "micro-lc-content", "style": "height: 100%" }
+      "apps": [
+        {{- range $i, $app := .Values.apps }}
+        {{- if $i }},{{ end }}
+        {
+          "id": {{ $app.id | quote }},
+          "label": {{ $app.label | quote }},
+          "icon": {{ $app.icon | quote }},
+          "href": {{ $app.href | quote }},
+          "entry": {{ $app.entry | quote }}
+          {{- if $app.search }},
+          "search": [
+            {{- range $j, $s := $app.search }}
+            {{- if $j }},{{ end }}
+            { "label": {{ $s.label | quote }}, "description": {{ $s.description | quote }}, "href": {{ $s.href | quote }} }
+            {{- end }}
+          ]
+          {{- end }}
         }
-      },
-      "applications": {
-        {{- $first := true }}
-        {{- range $id, $app := .Values.microLcConfig.applications }}
-        {{- if not $first }},{{ end }}
-        "{{ $id }}": {
-          "integrationMode": "{{ $app.integrationMode }}",
-          "route": "{{ $app.route }}",
-          "entry": "{{ $app.entry }}"
-        }
-        {{- $first = false }}
         {{- end }}
-      },
-      "settings": {
-        "defaultUrl": "/"
-      }
+      ]
     }
