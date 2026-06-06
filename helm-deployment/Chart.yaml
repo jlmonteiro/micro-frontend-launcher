@@ -2,5 +2,5 @@ apiVersion: v2
 name: micro-frontend-launcher
 description: Micro-frontend launcher using micro-lc with oauth2-proxy authentication
 type: application
-version: 0.1.0
-appVersion: "0.1.0"
+version: 1.0.0
+appVersion: "1.0.0"
