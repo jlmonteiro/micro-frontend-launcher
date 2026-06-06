@@ -1,0 +1,55 @@
+## @param replicaCount Number of launcher pod replicas
+replicaCount: 1
+
+image:
+  repository: ghcr.io/jlmonteiro/micro-frontend-launcher
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8080
+
+ingress:
+  host: home.monteiro.net
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 64Mi
+  requests:
+    cpu: 50m
+    memory: 32Mi
+
+oauth2Proxy:
+  replicaCount: 1
+  image:
+    repository: quay.io/oauth2-proxy/oauth2-proxy
+    tag: "v7.7.1"
+    pullPolicy: IfNotPresent
+  ## @param oauth2Proxy.clientId Google OAuth client ID
+  clientId: ""
+  ## @param oauth2Proxy.clientSecret Google OAuth client secret
+  clientSecret: ""
+  ## @param oauth2Proxy.cookieSecret Random 32-byte base64 string for cookie encryption
+  cookieSecret: ""
+  cookieDomain: home.monteiro.net
+  scope: "openid email profile https://www.googleapis.com/auth/user.birthday.read"
+  service:
+    port: 4180
+  resources:
+    limits:
+      cpu: 100m
+      memory: 64Mi
+    requests:
+      cpu: 50m
+      memory: 32Mi
+
+microLcConfig:
+  applications:
+    finances:
+      integrationMode: parcel
+      route: /finances/
+      entry: /finances/assets/index.js
+      label: Finances
+      icon: wallet

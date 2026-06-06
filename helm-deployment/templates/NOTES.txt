@@ -1,0 +1,20 @@
+{{- $fullName := include "launcher.fullname" . -}}
+🚀 {{ .Chart.Name }} v{{ .Chart.AppVersion }} deployed successfully!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+📋 Resources:
+  • Launcher:    {{ $fullName }}
+  • OAuth2 Proxy: {{ include "launcher.oauth2proxy.fullname" . }}
+  • Namespace:   {{ .Release.Namespace }}
+
+🌐 Ingress:
+  • https://{{ .Values.ingress.host }}/
+
+✅ Validation:
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }}
+  kubectl logs -l app.kubernetes.io/instance={{ .Release.Name }} -n {{ .Release.Namespace }} --tail=50
+
+🏥 Health Check:
+  curl -s https://{{ .Values.ingress.host }}/health
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
