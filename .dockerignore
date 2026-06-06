@@ -1,0 +1,10 @@
+.git
+.specs
+.idea
+.vscode
+node_modules
+*.md
+LICENSE
+.editorconfig
+.env
+.env.local
