@@ -13,6 +13,7 @@ import {
 } from '@mantine/core'
 import { spotlight } from '@mantine/spotlight'
 import { IconHome, IconLogout, IconMoon, IconSearch, IconSun } from '@tabler/icons-react'
+import { useUserInfo } from '../hooks/useUserInfo'
 
 interface HeaderProps {
   opened: boolean
@@ -22,10 +23,18 @@ interface HeaderProps {
 export const Header = ({ opened, toggle }: HeaderProps) => {
   const { setColorScheme } = useMantineColorScheme()
   const computedColorScheme = useComputedColorScheme('light')
+  const user = useUserInfo()
 
   const toggleColorScheme = () => {
     setColorScheme(computedColorScheme === 'dark' ? 'light' : 'dark')
   }
+
+  const initials = user.name
+    .split(' ')
+    .map((n) => n[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
 
   return (
     <Group h="100%" px="md" justify="space-between">
@@ -55,18 +64,31 @@ export const Header = ({ opened, toggle }: HeaderProps) => {
           {computedColorScheme === 'dark' ? <IconSun size={18} /> : <IconMoon size={18} />}
         </ActionIcon>
 
-        <Menu shadow="md" width={200} position="bottom-end">
+        <Menu shadow="md" width={250} position="bottom-end">
           <Menu.Target>
             <UnstyledButton>
               <Group gap="xs">
-                <Avatar radius="xl" size="sm" />
-                <Text size="sm">User</Text>
+                <Avatar src={user.picture} radius="xl" size="sm">
+                  {initials}
+                </Avatar>
+                <Text size="sm" visibleFrom="sm">{user.name}</Text>
               </Group>
             </UnstyledButton>
           </Menu.Target>
 
           <Menu.Dropdown>
-            <Menu.Label>Account</Menu.Label>
+            <Menu.Label>
+              <Group gap="sm">
+                <Avatar src={user.picture} radius="xl" size="md">
+                  {initials}
+                </Avatar>
+                <div>
+                  <Text size="sm" fw={500}>{user.name}</Text>
+                  <Text size="xs" c="dimmed">{user.email}</Text>
+                </div>
+              </Group>
+            </Menu.Label>
+            <Menu.Divider />
             <Menu.Item
               leftSection={<IconLogout size={14} />}
               component="a"
