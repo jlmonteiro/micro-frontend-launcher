@@ -2,26 +2,25 @@
 
 [![CI](https://github.com/jlmonteiro/micro-frontend-launcher/actions/workflows/ci.yml/badge.svg)](https://github.com/jlmonteiro/micro-frontend-launcher/actions/workflows/ci.yml)
 ![Version](https://img.shields.io/github/v/release/jlmonteiro/micro-frontend-launcher?label=version&color=blue)
-![micro-lc](https://img.shields.io/badge/micro--lc-v2-blue?logo=data:image/svg+xml;base64,)
-![oauth2-proxy](https://img.shields.io/badge/oauth2--proxy-latest-green)
+![React](https://img.shields.io/badge/React-19-blue?logo=react)
+![Mantine](https://img.shields.io/badge/Mantine-7-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 
-A micro-frontend launcher using [micro-lc v2](https://micro-lc.io/) to aggregate personal applications under a single authenticated entry point.
+A micro-frontend launcher that aggregates multiple applications under a single authenticated entry point with shared navigation, theming, and search.
 
 ## Architecture
 
 ```
-Browser → Traefik (home.monteiro.net)
-             ├── /oauth2/        → oauth2-proxy (Google OAuth)
-             ├── /               → nginx (micro-lc shell)
-             ├── /finances/      → finances frontend
-             └── /finances/api/  → finances backend
+Browser → Traefik → oauth2-proxy (auth + routing)
+                        ├── /finances/api/*     → finances backend
+                        ├── /finances/assets/*  → finances frontend
+                        └── /* (catch-all)      → launcher nginx (React shell)
 ```
 
-- **micro-lc v2** — micro-frontend orchestrator (layout, routing, parcel composition)
-- **oauth2-proxy** — Google OAuth 2.0 authentication at ingress level
-- **Traefik** — K3s ingress controller with ForwardAuth middleware
-- **nginx** — serves micro-lc static assets and configuration
+- **React + Mantine** — Custom AppShell (header, sidebar, footer, spotlight search, dark mode)
+- **oauth2-proxy** — Google OAuth 2.0 authentication + reverse proxy routing
+- **ParcelLoader** — Dynamically imports child app ES modules and mounts them inside the shell
+- **Config-driven** — Add apps via Helm values, zero code changes
 
 ## Prerequisites
 
@@ -33,33 +32,46 @@ Browser → Traefik (home.monteiro.net)
 ## Quick Start
 
 ```bash
-# Build image
-docker build -t micro-frontend-launcher .
+# Local development
+npm install
+npm run dev
+
+# Build
+npm run build
 
 # Deploy to K3s
-helm upgrade --install launcher ./helm-deployment \
-  --set oauth2.clientId=YOUR_CLIENT_ID \
-  --set oauth2.clientSecret=YOUR_CLIENT_SECRET \
-  --set oauth2.cookieSecret=YOUR_COOKIE_SECRET
+./scripts/sync-and-deploy.sh
 ```
 
 ## Adding an Application
 
-1. Deploy the child app's Helm chart
-2. Update the micro-lc ConfigMap (via Helm values):
-   ```yaml
-   applications:
-     my-app:
-       route: /my-app/
-       entry: /my-app/assets/index.js
-       label: My App
-       icon: settings
-   ```
-3. Restart the launcher pod or run `helm upgrade`
+Update `helm-deployment/values.yaml`:
+
+```yaml
+apps:
+  - id: my-app
+    label: My App
+    icon: settings
+    href: /my-app/
+    entry: /my-app/assets/index.js
+    upstreams:
+      - path: /my-app/api/
+        service: my-app-backend.my-namespace.svc.cluster.local:8080
+      - path: /my-app/assets/
+        service: my-app-frontend.my-namespace.svc.cluster.local:80
+    search:
+      - label: Overview
+        description: "My App > Overview"
+        href: /my-app/
+```
+
+Then `helm upgrade` — sidebar, search, and routing update automatically.
+
+See [App Registration Guide](.specs/design/app-registration.md) for the full step-by-step process.
 
 ## Links
 
+- [Architecture](.specs/design/architecture.md)
+- [App Registration Guide](.specs/design/app-registration.md)
 - [Requirements](.specs/requirements/requirements.md)
 - [Design](.specs/design/design.md)
-- [Tasks](.specs/tasks/tasks.md)
-- [micro-lc Documentation](https://micro-lc.io/docs)
